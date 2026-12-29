@@ -120,6 +120,10 @@ export function processReadingFigureCaption(img: Element) {
 	const container = target.parentElement;
 	if (!container) return;
 
+	clearLivePreviewFigureCaption(img);
+	clearLivePreviewFigureCaption(target);
+	clearLivePreviewFigureCaption(getLivePreviewFigureTarget(img));
+
 	const figure = activeDocument.createElement('figure');
 	figure.className = FIGURE_CLASS;
 
@@ -133,14 +137,36 @@ export function processReadingFigureCaption(img: Element) {
 }
 
 function processLivePreviewFigureCaption(img: Element) {
-	const altText = img.getAttribute('alt')?.trim() || '';
-	if (!altText) return;
-
 	const target = getLivePreviewFigureTarget(img);
+	if (img.closest(`.${FIGURE_CLASS}`)) {
+		clearLivePreviewFigureCaption(img);
+		clearLivePreviewFigureCaption(target);
+		return;
+	}
+
+	const altText = img.getAttribute('alt')?.trim() || '';
+	if (!altText) {
+		clearLivePreviewFigureCaption(img);
+		clearLivePreviewFigureCaption(target);
+		return;
+	}
+
 	if (!target.instanceOf(HTMLElement)) return;
 
 	target.addClass(LIVE_FIGURE_CLASS);
 	target.dataset[CAPTION_DATA_ATTR] = altText;
+}
+
+function clearLivePreviewFigureCaption(el: Element) {
+	if (!el.instanceOf(HTMLElement)) return;
+
+	if (el.hasClass(LIVE_FIGURE_CLASS)) {
+		el.removeClass(LIVE_FIGURE_CLASS);
+	}
+
+	if (CAPTION_DATA_ATTR in el.dataset) {
+		delete el.dataset[CAPTION_DATA_ATTR];
+	}
 }
 
 function getReadingFigureTarget(img: Element) {
